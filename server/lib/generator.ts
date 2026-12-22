@@ -70,9 +70,9 @@ export function buildAdrCapture(): AdrCaptureGuidance {
   };
 }
 
-/** Opus pricing per million tokens (USD). */
-const OPUS_INPUT_PER_MILLION = 15.0;
-const OPUS_OUTPUT_PER_MILLION = 75.0;
+/** Opus 5.6 pricing per million tokens (USD). */
+const OPUS_INPUT_PER_MILLION = 4.0;
+const OPUS_OUTPUT_PER_MILLION = 20.0;
 
 // ── Input types ──────────────────────────────
 

@@ -116,6 +116,18 @@ describe("CostTracker", () => {
     expect(tracker.totalCostUsd).toBeCloseTo(2.0);
   });
 
+  it.each([
+    ["claude-opus-5-6", 24],
+    ["claude-sonnet-5-6", 12],
+    ["claude-opus-4-6", 30],
+    ["claude-sonnet-4-6", 18],
+    ["claude-haiku-4-5", 6],
+  ])("prices 1M input + 1M output of %s at $%d", (model, usd) => {
+    const tracker = new CostTracker();
+    tracker.recordUsage("planner", 1_000_000, 1_000_000, model);
+    expect(tracker.totalCostUsd).toBeCloseTo(usd);
+  });
+
   it("has a valid PRICING_LAST_UPDATED date", () => {
     const date = new Date(PRICING_LAST_UPDATED);
     expect(date.toString()).not.toBe("Invalid Date");

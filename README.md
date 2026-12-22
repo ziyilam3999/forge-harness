@@ -58,7 +58,7 @@ Then restart Claude Code. The forge tools will appear in your tool list.
 
 | Tool | What It Does | LLM? | Phase |
 |------|-------------|------|-------|
-| `forge_plan` | Transform a PRD into a structured execution plan with binary acceptance criteria | Yes (Sonnet 4.6) | 1 — Planning |
+| `forge_plan` | Transform a PRD into a structured execution plan with binary acceptance criteria | Yes (Sonnet 5.6) | 1 — Planning |
 | `forge_evaluate` | Run the plan's AC shell commands and grade PASS/FAIL per criterion with evidence | No¹ | 2 — Verdicts |
 | `forge_generate` | Assemble an implementation brief (plan excerpt + codebase context + git state) for the calling agent | No | 3 — Implementation kickoff |
 | `forge_coordinate` | Read disk state, classify stories into ready/pending/done, emit a phase-transition brief | No | 4 — Composition |

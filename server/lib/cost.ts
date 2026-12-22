@@ -10,6 +10,8 @@ import { DEFAULT_MODEL } from "./anthropic.js";
 
 /** Hardcoded pricing per million tokens (USD). */
 const PRICING = {
+  "claude-sonnet-5-6": { inputPerMillion: 2.0, outputPerMillion: 10.0 },
+  "claude-opus-5-6": { inputPerMillion: 4.0, outputPerMillion: 20.0 },
   "claude-sonnet-4-6": { inputPerMillion: 3.0, outputPerMillion: 15.0 },
   "claude-opus-4-6": { inputPerMillion: 15.0, outputPerMillion: 75.0 },
   "claude-haiku-4-5": { inputPerMillion: 0.8, outputPerMillion: 4.0 },

@@ -26,17 +26,17 @@ describe("computeSpecGenCostUsd — v0.38.0 B5 token-rate math", () => {
     expect(computeSpecGenCostUsd({ inputTokens: 0, outputTokens: 0 })).toBe(0);
   });
 
-  it("matches the claude-sonnet-4-6 per-million rate from cost.ts (input $3 / output $15)", () => {
-    // 1M input + 1M output = $3 + $15 = $18.
+  it("matches the claude-sonnet-5-6 per-million rate from cost.ts (input $2 / output $10)", () => {
+    // 1M input + 1M output = $2 + $10 = $12.
     expect(
       computeSpecGenCostUsd({ inputTokens: 1_000_000, outputTokens: 1_000_000 }),
-    ).toBeCloseTo(18, 6);
+    ).toBeCloseTo(12, 6);
   });
 
-  it("scales linearly: 1k tokens each ≈ $0.018", () => {
+  it("scales linearly: 1k tokens each ≈ $0.012", () => {
     expect(
       computeSpecGenCostUsd({ inputTokens: 1000, outputTokens: 1000 }),
-    ).toBeCloseTo(0.018, 6);
+    ).toBeCloseTo(0.012, 6);
   });
 });
 

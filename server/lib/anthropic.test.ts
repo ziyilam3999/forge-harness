@@ -671,18 +671,18 @@ describe("α — FORGE_MODEL env var override (AC-A, AC-B, AC-C)", () => {
     expect(sdkArgs.model).toBe("claude-3-7-sonnet");
   });
 
-  it("(ii) FORGE_MODEL unset → DEFAULT_MODEL = claude-sonnet-4-6 (AC-B default unchanged)", async () => {
+  it("(ii) FORGE_MODEL unset → DEFAULT_MODEL = claude-sonnet-5-6 (AC-B default unchanged)", async () => {
     delete process.env.FORGE_MODEL;
     vi.resetModules();
     const { DEFAULT_MODEL } = await import("./anthropic.js");
-    expect(DEFAULT_MODEL).toBe("claude-sonnet-4-6");
+    expect(DEFAULT_MODEL).toBe("claude-sonnet-5-6");
   });
 
   it("(iii) FORGE_MODEL='   ' (whitespace-only) → trimmed; default applied", async () => {
     process.env.FORGE_MODEL = "   ";
     vi.resetModules();
     const { DEFAULT_MODEL } = await import("./anthropic.js");
-    expect(DEFAULT_MODEL).toBe("claude-sonnet-4-6");
+    expect(DEFAULT_MODEL).toBe("claude-sonnet-5-6");
   });
 
   it("(iv) per-call options.model overrides FORGE_MODEL (AC-C)", async () => {

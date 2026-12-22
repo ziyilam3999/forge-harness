@@ -692,10 +692,10 @@ describe("costEstimate computation", () => {
       isMaxUser: false,
     });
     expect(estimate.projectedIterationCostUsd).toBeGreaterThan(0);
-    // Verify the math: briefTokens * (15 + 75) / 1_000_000
+    // Verify the math: briefTokens * (4 + 20) / 1_000_000
     const expected =
-      (estimate.briefTokens / 1_000_000) * 15 +
-      (estimate.briefTokens / 1_000_000) * 75;
+      (estimate.briefTokens / 1_000_000) * 4 +
+      (estimate.briefTokens / 1_000_000) * 20;
     expect(estimate.projectedIterationCostUsd).toBeCloseTo(expected, 10);
   });
 

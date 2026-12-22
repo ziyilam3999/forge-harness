@@ -11,7 +11,7 @@ import { homedir, userInfo } from "node:os";
  *
  * Resolution order:
  *   1. FORGE_MODEL env var (if set + non-whitespace, trimmed)
- *   2. Built-in fallback: claude-sonnet-4-6
+ *   2. Built-in fallback: claude-sonnet-5-6
  *
  * Reading happens at module-load (IIFE) — matches FORGE_CORRECTOR_MAX_TOKENS
  * (plan.ts:336-348) convention. Operators who change FORGE_MODEL mid-process
@@ -31,7 +31,7 @@ import { homedir, userInfo } from "node:os";
 export const DEFAULT_MODEL: string = (() => {
   const raw = process.env.FORGE_MODEL;
   if (raw && raw.trim()) return raw.trim();
-  return "claude-sonnet-4-6";
+  return "claude-sonnet-5-6";
 })();
 
 /**

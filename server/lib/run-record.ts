@@ -152,7 +152,7 @@ export interface RunRecord {
    * sub-LLM calls captured separately on `generatedDocs.genTokens`. Computed
    * as `metrics.estimatedCostUsd + (genTokens.inputTokens * inputPerMillion +
    * genTokens.outputTokens * outputPerMillion) / 1_000_000` where the per-million
-   * rates match `server/lib/cost.ts`'s default model (claude-sonnet-4-6).
+   * rates match `server/lib/cost.ts`'s default model (claude-sonnet-5-6).
    * Omitted when `metrics.estimatedCostUsd` is null or no spec-gen call ran.
    * Forward-only: pre-v0.38.0 records lack this field.
    */
@@ -380,13 +380,13 @@ export const GeneratedDocsSchema = z.object({
 
 /**
  * v0.38.0 B5 — token-rate constants for the spec-generator's default model.
- * Mirrors the `claude-sonnet-4-6` row of `server/lib/cost.ts`'s PRICING table
+ * Mirrors the `claude-sonnet-5-6` row of `server/lib/cost.ts`'s PRICING table
  * (the spec-gen call uses the default model — no explicit `model:` is passed
  * in `defaultSynthesize`). Re-declared here to avoid a circular import; if
  * the central PRICING table ever drifts, this constant must move with it.
  */
-const SPEC_GEN_INPUT_PER_MILLION = 3.0;
-const SPEC_GEN_OUTPUT_PER_MILLION = 15.0;
+const SPEC_GEN_INPUT_PER_MILLION = 2.0;
+const SPEC_GEN_OUTPUT_PER_MILLION = 10.0;
 
 /**
  * Compute the spec-gen sub-LLM cost in USD from a `genTokens` snapshot.

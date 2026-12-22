@@ -7,7 +7,7 @@ import type { CallClaudeResult } from "./anthropic.js";
 // trackedCallClaude reaches its CostTracker.recordUsage call.
 vi.mock("./anthropic.js", () => ({
   callClaude: vi.fn(),
-  DEFAULT_MODEL: "claude-sonnet-4-6",
+  DEFAULT_MODEL: "claude-sonnet-5-6",
 }));
 
 // Mock audit to avoid file I/O

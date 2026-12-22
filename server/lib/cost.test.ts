@@ -12,18 +12,18 @@ afterEach(() => {
 describe("CostTracker", () => {
   it("reports tokens and estimated USD for known models", () => {
     const tracker = new CostTracker();
-    tracker.recordUsage("planner", 1_000_000, 500_000, "claude-sonnet-4-6");
+    tracker.recordUsage("planner", 1_000_000, 500_000, "claude-sonnet-5-6");
 
     expect(tracker.totalInputTokens).toBe(1_000_000);
     expect(tracker.totalOutputTokens).toBe(500_000);
-    // sonnet: 1M * 3.0/M + 0.5M * 15.0/M = 3.0 + 7.5 = 10.5
-    expect(tracker.totalCostUsd).toBeCloseTo(10.5);
+    // sonnet: 1M * 2.0/M + 0.5M * 10.0/M = 2.0 + 5.0 = 7.0
+    expect(tracker.totalCostUsd).toBeCloseTo(7.0);
   });
 
   it("accumulates across multiple stages", () => {
     const tracker = new CostTracker();
-    tracker.recordUsage("planner", 100, 50, "claude-sonnet-4-6");
-    tracker.recordUsage("critic", 200, 100, "claude-sonnet-4-6");
+    tracker.recordUsage("planner", 100, 50, "claude-sonnet-5-6");
+    tracker.recordUsage("critic", 200, 100, "claude-sonnet-5-6");
 
     expect(tracker.totalInputTokens).toBe(300);
     expect(tracker.totalOutputTokens).toBe(150);
@@ -58,31 +58,31 @@ describe("CostTracker", () => {
 
   it("reports isOverBudget when total exceeds budget", () => {
     const tracker = new CostTracker({ budgetUsd: 0.001 });
-    tracker.recordUsage("planner", 1_000_000, 500_000, "claude-sonnet-4-6");
+    tracker.recordUsage("planner", 1_000_000, 500_000, "claude-sonnet-5-6");
 
     expect(tracker.isOverBudget()).toBe(true);
   });
 
   it("reports not over budget when under limit", () => {
     const tracker = new CostTracker({ budgetUsd: 100 });
-    tracker.recordUsage("planner", 100, 50, "claude-sonnet-4-6");
+    tracker.recordUsage("planner", 100, 50, "claude-sonnet-5-6");
 
     expect(tracker.isOverBudget()).toBe(false);
   });
 
   it("returns false for isOverBudget when no budget set", () => {
     const tracker = new CostTracker();
-    tracker.recordUsage("planner", 100, 50, "claude-sonnet-4-6");
+    tracker.recordUsage("planner", 100, 50, "claude-sonnet-5-6");
 
     expect(tracker.isOverBudget()).toBe(false);
   });
 
   it("reports remaining budget in USD", () => {
     const tracker = new CostTracker({ budgetUsd: 100 });
-    tracker.recordUsage("planner", 1_000_000, 0, "claude-sonnet-4-6");
+    tracker.recordUsage("planner", 1_000_000, 0, "claude-sonnet-5-6");
 
-    // Used $3.0, remaining = $97.0
-    expect(tracker.remainingBudgetUsd()).toBeCloseTo(97.0);
+    // Used $2.0, remaining = $98.0
+    expect(tracker.remainingBudgetUsd()).toBeCloseTo(98.0);
   });
 
   it("returns null for remainingBudgetUsd when no budget set", () => {
@@ -99,8 +99,8 @@ describe("CostTracker", () => {
 
   it("provides stage breakdown in summary", () => {
     const tracker = new CostTracker();
-    tracker.recordUsage("planner", 100, 50, "claude-sonnet-4-6");
-    tracker.recordUsage("critic", 200, 100, "claude-sonnet-4-6");
+    tracker.recordUsage("planner", 100, 50, "claude-sonnet-5-6");
+    tracker.recordUsage("critic", 200, 100, "claude-sonnet-5-6");
 
     const summary = tracker.summarize();
     expect(summary.breakdown).toHaveLength(2);
@@ -112,8 +112,20 @@ describe("CostTracker", () => {
     const tracker = new CostTracker();
     tracker.recordUsage("planner", 1_000_000, 0);
 
-    // sonnet input: 1M * 3.0/M = 3.0
-    expect(tracker.totalCostUsd).toBeCloseTo(3.0);
+    // sonnet input: 1M * 2.0/M = 2.0
+    expect(tracker.totalCostUsd).toBeCloseTo(2.0);
+  });
+
+  it.each([
+    ["claude-opus-5-6", 24],
+    ["claude-sonnet-5-6", 12],
+    ["claude-opus-4-6", 30],
+    ["claude-sonnet-4-6", 18],
+    ["claude-haiku-4-5", 6],
+  ])("prices 1M input + 1M output of %s at $%d", (model, usd) => {
+    const tracker = new CostTracker();
+    tracker.recordUsage("planner", 1_000_000, 1_000_000, model);
+    expect(tracker.totalCostUsd).toBeCloseTo(usd);
   });
 
   it("has a valid PRICING_LAST_UPDATED date", () => {
@@ -133,7 +145,7 @@ describe("CostTracker", () => {
   // affected stage (P45 + F46 — never silent $0).
   //
   // (viii) cost.ts imports DEFAULT_MODEL from anthropic.ts (kills the live
-  // P43 violation at the previous `?? "claude-sonnet-4-6"` literal). When
+  // P43 violation at the previous `?? "claude-sonnet-5-6"` literal). When
   // recordUsage is called without an explicit model, the fallback resolves
   // through the imported constant — verified by observing that the sonnet
   // pricing applies (and not, say, throwing or null'ing).
@@ -152,7 +164,7 @@ describe("CostTracker", () => {
 
     expect(unknownModelWarnings).toHaveLength(1);
     expect(String(unknownModelWarnings[0][0])).toContain('"claude-3-7-sonnet"');
-    expect(String(unknownModelWarnings[0][0])).toContain("claude-sonnet-4-6");
+    expect(String(unknownModelWarnings[0][0])).toContain("claude-sonnet-5-6");
     expect(String(unknownModelWarnings[0][0])).toContain("Estimates will be null");
 
     // All three stages recorded with null cost.
@@ -163,20 +175,20 @@ describe("CostTracker", () => {
   });
 
   it("(viii) recordUsage falls back to DEFAULT_MODEL imported from anthropic.ts (kills cost.ts:90 P43 violation)", async () => {
-    // DEFAULT_MODEL with FORGE_MODEL unset = "claude-sonnet-4-6". cost.ts:90
+    // DEFAULT_MODEL with FORGE_MODEL unset = "claude-sonnet-5-6". cost.ts:90
     // previously hardcoded that same literal — now it imports DEFAULT_MODEL,
     // so this test verifies (a) the import wiring landed AND (b) the runtime
     // fallback still resolves to the sonnet PRICING row.
     const { DEFAULT_MODEL } = await import("./anthropic.js");
-    expect(DEFAULT_MODEL).toBe("claude-sonnet-4-6"); // pre-condition pin
+    expect(DEFAULT_MODEL).toBe("claude-sonnet-5-6"); // pre-condition pin
 
     const tracker = new CostTracker();
     // No model arg → falls back to DEFAULT_MODEL.
     tracker.recordUsage("planner", 1_000_000, 0);
 
-    // sonnet input: 1M * 3.0/M = 3.0. Non-null cost proves the fallback hit
+    // sonnet input: 1M * 2.0/M = 2.0. Non-null cost proves the fallback hit
     // a known PRICING row — i.e. DEFAULT_MODEL resolved to a sonnet variant.
-    expect(tracker.totalCostUsd).toBeCloseTo(3.0);
+    expect(tracker.totalCostUsd).toBeCloseTo(2.0);
 
     // No unknown-model warning fired (DEFAULT_MODEL is in PRICING).
     const calls = (console.error as unknown as { mock: { calls: unknown[][] } }).mock.calls;
